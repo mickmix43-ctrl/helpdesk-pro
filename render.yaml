@@ -1,0 +1,32 @@
+# Render Blueprint: one web service that serves both the API and the built web page.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: helpdesk-pro
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    # NODE_ENV=production skips devDependencies, so the frontend needs --include=dev (Vite, Tailwind)
+    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci --omit=dev
+    startCommand: node backend/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Neon connection string of the limited "helpdesk_app" role (asked for when you create the Blueprint)
+      - key: DATABASE_URL
+        sync: false
+      # Render creates a long random value for you
+      - key: JWT_SECRET
+        generateValue: true
+      # Ticket attachments in your Dropbox (see node backend/scripts/dropbox-auth.js)
+      - key: DROPBOX_APP_KEY
+        sync: false
+      - key: DROPBOX_APP_SECRET
+        sync: false
+      - key: DROPBOX_REFRESH_TOKEN
+        sync: false

@@ -1,0 +1,30 @@
+name: Reset demo data
+
+on:
+  schedule:
+    - cron: "0 20 * * *" # every day at 03:00 in Bangkok
+  workflow_dispatch:
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci --omit=dev
+        working-directory: backend
+
+      - run: node scripts/reset-demo.js
+        working-directory: backend
+        env:
+          ALLOW_DEMO_RESET: "yes"
+          DATABASE_URL: ${{ secrets.RESET_DATABASE_URL }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
